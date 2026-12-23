@@ -3,9 +3,9 @@
 
 cff-version: 1.2.0
 title: >-
-  Scripts used in: "Evaluating Transport Observations of the
-  Atlantic Meridional Overturning Circulation at 11°S Using
-  an Ocean Model"
+  Scripts used in: "Evaluating AMOC Transport Estimates 
+  at 11°S by Mimicking Observational Methods 
+  in an Ocean Model"
 message: >-
   If you use this software, please cite it using the
   metadata from this file.
@@ -47,17 +47,15 @@ identifiers:
 repository-code: >-
   https://github.com/annachristinahans/Scripts4Paper_Hansetal_OSSE-AMOC11S
 abstract: >-
-  Abstract: These are the scripts used for the analyses and
-  figures in Hans et al. (2026) "Evaluating Transport
-  Observations of the Atlantic Meridional Overturning
-  Circulation at 11°S Using an Ocean Model". The study
-  mimics an observational array at 11°S in a high-resolution
-  ocean model to assess the capability of the array to
-  compute the temporal variability of the Atlantic
-  Meridional Overturning Circulation. Accordingly, an
-  observing system simulation experiment is carried out.
-  Various observational approaches are tested based on
-  subsampled bottom pressure recorders, subsampled moored
-  temperature and salinity sensors, and subsampled inverted
-  echo sounders.
+  Abstract: These are the scripts used for the analyses and figures in 
+  Hans et al. (2026) "Evaluating AMOC Transport Estimates at 11°S by 
+  Mimicking Observational Methods in an Ocean Model". The study mimics 
+  an observational array at 11°S in a high-resolution ocean model to assess 
+  the ability of the array to compute the temporal variability of the 
+  Atlantic Meridional Overturning Circulation (AMOC). Accordingly, 
+  an observing system simulation experiment is carried out. Various 
+  observational approaches are tested based on subsampled bottom pressure 
+  recorders (-> zonal bottom pressure gradient (BPG) method), subsampled 
+  moored temperature and salinity sensors (-> moored hydrographic pressure 
+  profile (MHP) method), and subsampled inverted echo sounders.
 license: MIT
