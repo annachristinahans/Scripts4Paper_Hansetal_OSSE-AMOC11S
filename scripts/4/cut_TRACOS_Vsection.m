@@ -76,4 +76,4 @@ end
 
 v_mean_tracos = mean(v,3);
 
-save(['/gxfs_work/geomar/smomw628/interim_' nmid '_v4/v_topo_tracos_' nmid '.mat'],'lat_tracos','lon_tracos','waterdep_tracos','dep','v_mean_tracos','-v7.3')
+save(['/gxfs_work/geomar/smomw628/interim_' nmid '_v5/v_topo_tracos_' nmid '.mat'],'lat_tracos','lon_tracos','waterdep_tracos','dep','v_mean_tracos','-v7.3')

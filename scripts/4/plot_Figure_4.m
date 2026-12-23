@@ -1,163 +1,109 @@
-%% Figure 4 - Comparing Tg for BPR method
+%% Figure 4 - Comparing AMOCg for BPG method and boundary currents (current methods)
 
-% --- loading and preparing data ---
-nmid = 'VIK';
+% --- loading statistics for AMOCg
+[stats_bpg1, stats_ideal, ~] = f_stats_BPGmethod(2,2,2,0,0,1,1,1,'');
+[stats_bpg2, ~,~] = f_stats_BPGmethod(2,2,2,1,0,1,1,1,'');
+[stats_bpg8, ~,~] = f_stats_BPGmethod(2,2,2,0,1,1,1,1,'');
+[stats_bpg9, ~,~] = f_stats_BPGmethod(2,2,2,1,1,1,1,1,'');
+[~,~,~, stats_wbc,~,~,~] = f_stats_MHPmethod(2,0,0,0,0,0,1,'');
 
-% ideal setup for comparison
-ideal = load(['/Users/ahans/Documents/PhD/DATA/Model/' nmid '20/interim_' nmid '_v4/vg_1100S_' nmid '.mat']);
-[yy,mm,~] = datevec(ideal.time);
-ideal.time_mly = unique(datenum(yy,mm,15));
-for i = 1:length(ideal.time_mly)
-    ideal.Tg_basin_mly(:,i) = mean(ideal.Tg_basin(:,datenum(yy,mm,15)==ideal.time_mly(i)),2);
-end
-ideal.Tg_basin_mly = ideal.Tg_basin_mly - mean(ideal.Tg_basin_mly,2);
-
-myColors = [
-    224 201 0;  % yellow
-    250 150 50; % orange
-    15 160 235; % soft blue, original: 0 189 223
-    250 150 50; % orange
-    15 160 235; % soft blue
-]./255;
+lgd_bpg1 = 'BPG idealised approach'; % (BPG Case 1)
+lgd_bpg2 = 'BPG considering sensor drift'; % (BPG Case 2)
+lgd_bpg8 = 'BPG with EB data gaps'; % (BPG Case 8)
+lgd_bpg9 = 'BPG current approach'; % (BPG Case 9)
 
 % --- plotting ---
-figure();
-tiledlayout(2,2,'TileSpacing','compact','Padding','compact')
+figure()
+rgb1 = [90 130 175]./255; % for hp
+rgb2 = [140 130 160]./255; % for lp
 
-for i = 1:5
-    if i == 1
-        load(['/Users/ahans/Documents/PhD/DATA/Model/' nmid '20/interim_' nmid '_v4/bpr_pos22_prc0_ebb0_ref1_vst1_stp1_' nmid '.mat'])
-        %nid1 = 'eof_{no}, 2 BPR pairs';
-        nid1 = '2 BPR pairs, EOF_{no}';
-        LineStyleUse = '-';
-    elseif i == 2
-        load(['/Users/ahans/Documents/PhD/DATA/Model/' nmid '20/interim_' nmid '_v4/bpr_pos22_prc0_ebb0_ref1_vst2_stp1_' nmid '.mat'])
-        %nid2 = 'eof_{known}, 2 BPR pairs';
-        nid2 = '2 BPR pairs, EOF_{known}';
-        LineStyleUse = '-';
-    elseif i == 3
-        load(['/Users/ahans/Documents/PhD/DATA/Model/' nmid '20/interim_' nmid '_v4/bpr_pos22_prc0_ebb0_ref1_vst3_stp1_' nmid '.mat'])
-        %nid3 = 'linear, 2 BPR pairs';
-        nid3 = '2 BPR pairs, Linear';
-        LineStyleUse = '-';
-    elseif i == 4
-        load(['/Users/ahans/Documents/PhD/DATA/Model/' nmid '20/interim_' nmid '_v4/bpr_pos22_prc0_ebb0_ref1_vst2_stp4_' nmid '.mat'])
-        %nid4 = 'eof_{known}, 3 BPR pairs';
-        nid4 = '3 BPR pairs, EOF_{known}';
-        LineStyleUse = 'o';
-    elseif i == 5
-        load(['/Users/ahans/Documents/PhD/DATA/Model/' nmid '20/interim_' nmid '_v4/bpr_pos22_prc0_ebb0_ref1_vst3_stp4_' nmid '.mat'])
-        %nid5 = 'linear, 3 BPR pairs';
-        nid5 = '3 BPR pairs, Linear';
-        LineStyleUse = 'o';
-    end
-    
-    nexttile(1) % corr (monthly or lp time series?????)
-    for iz = 1:length(dep_grid)
-        r = corrcoef(ideal.Tg_basin_mly(iz,:),Tg_basin(iz,:));
-        r_mly(iz) = r(1,2);
-    end
-    hold on
-    if i > 3
-        plot(r_mly(1:10:end),dep_grid(1:10:end),LineStyleUse,'LineWidth',3,'Color',myColors(i,:))
-    else
-        plot(r_mly,dep_grid,LineStyleUse,'LineWidth',3,'Color',myColors(i,:))
-    end
-    
-    nexttile(2) % rmse
-    rmse_mly = (sqrt(sum((ideal.Tg_basin_mly(ideal.dep_grid<=max(dep_grid),:)- Tg_basin).^2,2) ./length(time_mly))).*1e-3;
-    hold on
-    if i > 3
-        plot(rmse_mly(1:10:end),dep_grid(1:10:end),LineStyleUse,'LineWidth',3,'Color',myColors(i,:))
-    else
-        plot(rmse_mly,dep_grid,LineStyleUse,'LineWidth',3,'Color',myColors(i,:))
-    end
+t = tiledlayout(16,1,'TileSpacing','tight','Padding','compact');
 
-    nexttile(3) % harmonic amplitude
-    for iz = 1:length(dep_grid)
-        [~,a,~] = anharm_edt(time_mly, datenum(2013,1,1):datenum(2014,1,1), Tg_basin(iz,:),2);
-        a_bpr(:,iz) = a;
-    end
-    hold on
-    if i > 3
-        plot(a_bpr(2,1:10:end).*1e-3,dep_grid(1:10:end),LineStyleUse,'LineWidth',3,'Color',myColors(i,:))
-    else
-        plot(a_bpr(2,:).*1e-3,dep_grid,LineStyleUse,'LineWidth',3,'Color',myColors(i,:))
-    end
-
-    nexttile(4) % harmonic phase
-    % include NaNs when there is a phase shift
-    phase_diff = diff(a_bpr(4,:));
-    a_bpr(4,abs(phase_diff)>100) = NaN;
-    a_bpr(4,find(a_bpr(2,:)==0)) = NaN;
-    hold on
-    if i > 3
-        plot(a_bpr(4,1:10:end),dep_grid(1:10:end),LineStyleUse,'Color',myColors(i,:),'LineWidth',3)
-        plot(a_bpr(4,1:10:end)-365,dep_grid(1:10:end),LineStyleUse,'Color',myColors(i,:),'LineWidth',3)
-        plot(a_bpr(4,1:10:end)+365,dep_grid(1:10:end),LineStyleUse,'Color',myColors(i,:),'LineWidth',3)
-    else
-        plot(a_bpr(4,:),dep_grid,LineStyleUse,'Color',myColors(i,:),'LineWidth',3)
-        plot(a_bpr(4,:)-365,dep_grid,LineStyleUse,'Color',myColors(i,:),'LineWidth',3)
-        plot(a_bpr(4,:)+365,dep_grid,LineStyleUse,'Color',myColors(i,:),'LineWidth',3)
-    end
-
-end
-
-nexttile(1)
-yline(280)
-yline(440)
+nexttile(1,[5,1])
+colororder([rgb1; rgb2])
+yyaxis left
+fill([0 6 6 0 0],[0.5 0.5 1 1 0.5],[0.24 0.63 0.35],'FaceAlpha',0.12, 'EdgeColor','none')
+hold on
+b = bar([stats_bpg1.r_hp^2 NaN; stats_bpg2.r_hp^2 NaN; stats_bpg8.r_hp^2 NaN; stats_bpg9.r_hp^2 NaN; stats_wbc.r_hp^2 NaN],'EdgeColor','none');
+text(b(1).XEndPoints, b(1).YEndPoints,compose('%.2f', b(1).YData),'HorizontalAlignment', 'center','VerticalAlignment', 'top', 'FontSize',12,'Color','w');
+ylabel('R^2')
+yyaxis right
+% b = bar(2-[NaN stats_bpg1.rmse_hp/stats_ideal.std_hp; NaN stats_bpg2.rmse_hp/stats_ideal.std_hp; NaN stats_bpg8.rmse_hp/stats_ideal.std_hp; NaN stats_bpg9.rmse_hp/stats_ideal.std_hp; NaN stats_wbc.rmse_hp/stats_ideal.std_hp],'EdgeColor','none');
+% text(b(2).XEndPoints, b(2).YEndPoints,compose('%.2f', 2-b(2).YData),'HorizontalAlignment', 'center','VerticalAlignment', 'top', 'FontSize',12,'Color','w');
+% ylim([0 2])
+% yticks([0 1 2])
+% yticklabels({'2','1','0'})
+b = bar([NaN stats_bpg1.rmse_hp/stats_ideal.std_hp; NaN stats_bpg2.rmse_hp/stats_ideal.std_hp; NaN stats_bpg8.rmse_hp/stats_ideal.std_hp; NaN stats_bpg9.rmse_hp/stats_ideal.std_hp; NaN stats_wbc.rmse_hp/stats_ideal.std_hp],'EdgeColor','none');
+text(b(2).XEndPoints, b(2).YEndPoints,compose('%.2f', b(2).YData),'HorizontalAlignment', 'center','VerticalAlignment', 'bottom', 'FontSize',12,'Color','w');
+ylim([0 2])
 axis ij
-ylim([0 max(dep_grid)])
-xlabel('T_g'' Pearson correlation coefficient')
-ylabel('Depth [m]')
-set(gca,'FontSize',18)
-box on
-text(0.015, 0.99, '(a)', 'Units','normalized', 'FontSize',18, 'HorizontalAlignment','left', 'VerticalAlignment','top')
+ylabel('normalised rmse')
 
-nexttile(2)
-yline(280)
-yline(440)
+xlim([0.5 5.5])
+ax = gca;
+ax.XTick = [];
+set(gca,'FontSize',15)
+title('Short-term variability (2-year high-pass filtered)','FontWeight','normal')
+text(0.005, 0.99, '(a)', 'Units','normalized', 'FontSize',15, 'HorizontalAlignment','left', 'VerticalAlignment','top')
+
+nexttile(6,[5,1])
+yyaxis left
+fill([0 6 6 0 0],[0.5 0.5 1 1 0.5],[0.24 0.63 0.35],'FaceAlpha',0.12, 'EdgeColor','none')
+hold on
+b = bar([stats_bpg1.r_lp^2 NaN; stats_bpg2.r_lp^2 NaN; stats_bpg8.r_lp^2 NaN; stats_bpg9.r_lp^2 NaN; stats_wbc.r_lp^2 NaN],'EdgeColor','none');
+text(b(1).XEndPoints([1 3 5]), b(1).YEndPoints([1 3 5]),compose('%.2f', b(1).YData([1 3 5])),'HorizontalAlignment', 'center','VerticalAlignment', 'top', 'FontSize',12,'Color','w');
+text(b(1).XEndPoints([2 4]), b(1).YEndPoints([2 4]),compose('%.2f', b(1).YData([2 4])),'HorizontalAlignment', 'center','VerticalAlignment', 'bottom', 'FontSize',12);
+ylabel('R^2')
+yyaxis right
+% b = bar(2-[NaN stats_bpg1.rmse_lp/stats_ideal.std_lp; NaN stats_bpg2.rmse_lp/stats_ideal.std_lp; NaN stats_bpg8.rmse_lp/stats_ideal.std_lp; NaN stats_bpg9.rmse_lp/stats_ideal.std_lp; NaN stats_wbc.rmse_lp/stats_ideal.std_lp],'EdgeColor','none');
+% text(b(2).XEndPoints, b(2).YEndPoints,compose('%.2f', 2-b(2).YData),'HorizontalAlignment', 'center','VerticalAlignment', 'top', 'FontSize',12,'Color','w');
+% ylim([0 2])
+% yticks([0 1 2])
+% yticklabels({'2','1','0'})
+b = bar([NaN stats_bpg1.rmse_lp/stats_ideal.std_lp; NaN stats_bpg2.rmse_lp/stats_ideal.std_lp; NaN stats_bpg8.rmse_lp/stats_ideal.std_lp; NaN stats_bpg9.rmse_lp/stats_ideal.std_lp; NaN stats_wbc.rmse_lp/stats_ideal.std_lp],'EdgeColor','none');
+text(b(2).XEndPoints, b(2).YEndPoints,compose('%.2f', b(2).YData),'HorizontalAlignment', 'center','VerticalAlignment', 'bottom', 'FontSize',12,'Color','w');
+ylim([0 2])
 axis ij
-ylim([0 max(dep_grid)])
-xlabel('T_g'' rmse [Sv km^-^1]')
-set(gca,'FontSize',18)
-box on
-text(0.015, 0.99, '(b)', 'Units','normalized', 'FontSize',18, 'HorizontalAlignment','left', 'VerticalAlignment','top')
+ylabel('normalised rmse')
 
-nexttile(3)
-for iz = 1:length(dep_grid)
-    [~,a,~] = anharm_edt(time_mly, datenum(2013,1,1):datenum(2014,1,1), ideal.Tg_basin_mly(iz,:),2);
-    a_idl(:,iz) = a;
-end
-plot(a_idl(2,:).*1e-3,dep_grid,'k','LineWidth',3)
-yline(280)
-yline(440)
+xlim([0.5 5.5])
+ax = gca;
+ax.XTick = [];
+set(gca,'FontSize',15)
+title('Long-term variability (5-year low-pass filtered)','FontWeight','normal')
+text(0.005, 0.99, '(b)', 'Units','normalized', 'FontSize',15, 'HorizontalAlignment','left', 'VerticalAlignment','top')
+
+nexttile(11,[5,1])
+fill([0 6 6 0 0],[0.5 0.5 1 1 0.5].*stats_ideal.slope_per_decade,[0.24 0.63 0.35],'FaceAlpha',0.12, 'EdgeColor','none')
+hold on
+b = bar(0.855:5,[0 stats_bpg1.slope_per_decade; 0 stats_bpg2.slope_per_decade; 0 stats_bpg8.slope_per_decade; 0 stats_bpg9.slope_per_decade; 0 stats_wbc.slope_per_decade],'EdgeColor','none');
+b(2).FaceColor = [.5 .5 .5];
+text(b(2).XEndPoints([1 3 5]), b(2).YEndPoints([1 3 5]),compose('%.2f', b(2).YData([1 3 5])),'HorizontalAlignment', 'center','VerticalAlignment', 'top', 'Color','w', 'FontSize',12);
+text(b(2).XEndPoints([2 4]), b(2).YEndPoints([2 4]),compose('%.2f', b(2).YData([2 4])),'HorizontalAlignment', 'center','VerticalAlignment', 'bottom', 'FontSize',12);
+ylim([stats_ideal.slope_per_decade 0])
 axis ij
-legend(nid1,nid2,nid3,nid4,nid5,'Model truth','Location','southeast')
-legend('boxoff')
-ylim([0 max(dep_grid)])
-xlabel('T_g'' Annual harmonic amplitude [Sv km^-^1]')
-ylabel('Depth [m]')
-set(gca,'FontSize',18)
-box on
-text(0.015, 0.99, '(c)', 'Units','normalized', 'FontSize',18, 'HorizontalAlignment','left', 'VerticalAlignment','top')
+ylabel('Trend [Sv decade^-^1]')
 
-nexttile(4)
-phase_diff = diff(a_idl(4,:));
-a_idl(4,abs(phase_diff)>100) = NaN;
-plot(a_idl(4,:),dep_grid,'k','LineWidth',3)
-plot(a_idl(4,:)-365,dep_grid,'k','LineWidth',3)
-plot(a_idl(4,:)+365,dep_grid,'k','LineWidth',3)
-xline(0)
-xline(365)
-yline(280)
-yline(440)
-axis ij
-xlim([-180 365+180])
-ylim([0 max(dep_grid)])
-xlabel('T_g'' Annual harmonic phase [days]')
-set(gca,'FontSize',18)
-box on
-text(0.015, 0.99, '(d)', 'Units','normalized', 'FontSize',18, 'HorizontalAlignment','left', 'VerticalAlignment','top')
+xlim([0.5 5.5])
+ax = gca;
+ax.XRuler.TickLength = [0 0];
+ax.XTick = 1:5;
+ax.XTickLabel = {lgd_bpg1,lgd_bpg2,lgd_bpg8,lgd_bpg9,'Western boundary current'};
+ax.XColor = [0 0 0];
+set(gca,'FontSize',15)
+title('Linear trend','FontWeight','normal')
+text(0.005, 0.99, '(c)', 'Units','normalized', 'FontSize',15, 'HorizontalAlignment','left', 'VerticalAlignment','top')
 
-set(gcf,'Position',[50 50 1300 700])
+text(1, 0.32, '(BPG Case 1)', ...
+    'HorizontalAlignment', 'center', 'FontSize', 15);
+text(2, 0.32, '(BPG Case 2)', ...
+    'HorizontalAlignment', 'center', 'FontSize', 15);
+text(3, 0.32, '(BPG Case 8)', ...
+    'HorizontalAlignment', 'center', 'FontSize', 15);
+text(4, 0.32, '(BPG Case 9)', ...
+    'HorizontalAlignment', 'center', 'FontSize', 15);
+text(5, 0.32, '(MHP Case 2)', ...
+    'HorizontalAlignment', 'center', 'FontSize', 15);
+
+
+set(gcf,'Position',[100 100 1130 350*3/2])

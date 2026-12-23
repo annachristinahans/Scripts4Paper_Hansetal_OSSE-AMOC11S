@@ -111,8 +111,8 @@ psi = cumtrapz(dep_grid,T_basin,1);
 psig = cumtrapz(dep_grid,Tg_basin,1);
 
 % --- save variables in interim folder, then download to plot (then script plot_IdealSetup)
-save(['/gxfs_work/geomar/smomw628/interim_' nmid '_v4/v_' nlid 'S_' nmid '.mat'],'time','lonV','dep_grid','v_mean','T_basin','psi','-v7.3')
-save(['/gxfs_work/geomar/smomw628/interim_' nmid '_v4/vg_' nlid 'S_' nmid '.mat'],'time','lonV','dep_grid','vg_mean','Tg_basin','Tg_wb','Tg_shelf_eb','psig','-v7.3')
+save(['/gxfs_work/geomar/smomw628/interim_' nmid '_v5/v_' nlid 'S_' nmid '.mat'],'time','lonV','dep_grid','v_mean','T_basin','psi','-v7.3')
+save(['/gxfs_work/geomar/smomw628/interim_' nmid '_v5/vg_' nlid 'S_' nmid '.mat'],'time','lonV','dep_grid','vg_mean','Tg_basin','Tg_wb','Tg_shelf_eb','psig','-v7.3')
 
 %% Ekman transport
 
@@ -169,4 +169,4 @@ rho0 = mean(rho,'all','omitnan'); % --> 1024.2 kg/m^3
 T_Ek = - 1/(rho0*f) .* sum(taux,1,'omitnan') .* x_spacing;
 
 % --- save variables in interim folder, then download to plot (then script plot_IdealSetup)
-save(['/gxfs_work/geomar/smomw628/interim_' nmid '_v4/TEk_' nlid 'S_' nmid '.mat'],'time','T_Ek','-v7.3')
+save(['/gxfs_work/geomar/smomw628/interim_' nmid '_v5/TEk_' nlid 'S_' nmid '.mat'],'time','T_Ek','-v7.3')

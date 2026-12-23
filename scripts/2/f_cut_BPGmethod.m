@@ -1,12 +1,12 @@
-function f_cut_BPRSetup(mod_option,posbpr_option,possla_option,prc_option,ebb_option,ref_option,vst_option,stp_option,test_suffix)
+function f_cut_BPGmethod(mod_option,posbpr_option,possla_option,psd_option,ebb_option,dnm_option,vst_option,dep_option,test_suffix)
 
-% function to cut INALT/VIKING BPR AMOCg transport and to be run on nesh
+% function to cut INALT/VIKING AMOCg transport based on zonal bottom pressure gradients (BPG) and to be run on nesh
 
 % input:
 % mod_option: choose model INALT20 (1) or VIKING20X (2)
 % posbpr_option: choose which postition to use for BPR at WB (1 or 2)
 % possla_option: choose SLA at BPR 300m/1200m position (1) or at the boundary (2)
-% prc_option: choose processing of BPRs as
+% psd_option: choose treatment of BPR pressure sensor drift as
 %       original timeseries (0), every 2.3yrs detrended (1), 2 yrs highpass filtered (2),
 %       original values + WB low drift (AZA version) corresponding to Sonardyne maximum (31), RBR maximum (32), RBR median (33), fictive (34),
 %       every 2.3yrs detrended + WB IES annual data (4),
@@ -16,18 +16,18 @@ function f_cut_BPRSetup(mod_option,posbpr_option,possla_option,prc_option,ebb_op
 % ebb_option: choose EB gap filling as
 %       using original data (0), annual + semiannual harmonics (1), reconstruction from 1200m with density (2),
 %       same as 2 with with density contribution high pass filtered (3)
-% ref_option: choose reference level at 1100m (1), 900m (2), or 1300m (3)
+% dnm_option: choose depth for level of no net motion at 1100m (1), 900m (2), or 1300m (3)
 % vst_option: choose vertical structure as
 %       EOF regression with no motion (1), EOF regression with known motion (2),
 %       linear interpolation (3), spline interpolation (4),
 %       EOF regression and linear interpolation combined - possible for stp2 or stp6 (5)
-% stp_option: choose setup as reconstruction of
+% dep_option: choose depth levels for which BPRs are considered as
 %       300m and 500m (1), only 500m (2), only 300m (3), 300m, 500m and 1200m (4), 500m and 1200m (5), only 1200m (6)
 % test_suffix: adds a suffix in the saved file name in code testing cases, string, default ''
 
-
-
-% --- no modifications needed below ---
+% -------------------------------------------------
+% -------------------------------------------------
+% -------------------------------------------------
 
 % choose model
 if mod_option == 1
@@ -181,7 +181,7 @@ for i = 1:num_yy % loop over years
     ssh_eb(countt:countt-1+length(tim)) = squeeze(ssh(ilon_ssh_eb,ilat_ssh_eb,:));
     ssh_wb(countt:countt-1+length(tim)) = squeeze(ssh(ilon_ssh_wb,ilat_ssh_wb,:));
 
-    if prc_option == 5 || prc_option == 6
+    if psd_option == 5 || psd_option == 6
         ssh_WB4(countt:countt-1+length(tim)) = squeeze(ssh(ilon_WB4,ilat_WB4,:));
 
         v_use = double(ncread([files3(i).folder '/' files3(i).name],'vomecrty')); % in m/s
@@ -201,7 +201,7 @@ rho0 = 1025; % [kg/m3] reference density (value from NEMO, e.g. cdfgeostrophy)
 
 
 % BPR processing
-if prc_option == 0
+if psd_option == 0
     bp_eb300_dtr = bp_eb300;
     bp_eb500_dtr = bp_eb500;
     bp_eb1200_dtr = bp_eb1200;
@@ -209,15 +209,15 @@ if prc_option == 0
     bp_wb500_dtr = bp_wb500;
     bp_wb1200_dtr = bp_wb1200;
 
-elseif prc_option > 30
+elseif psd_option > 30
     % adding low drift (AZA version)
-    if prc_option == 31 % Sonardyne: better than 2mm/year
+    if psd_option == 31 % Sonardyne: better than 2mm/year
         low_drift = 0.002/365.25 * (time-time(1)); % a
-    elseif prc_option == 32 % RBR: better than 1mm/year
+    elseif psd_option == 32 % RBR: better than 1mm/year
         low_drift = 0.001/365.25 * (time-time(1)); % b
-    elseif prc_option == 33 % RBR: median of 7e-5m/year
+    elseif psd_option == 33 % RBR: median of 7e-5m/year
         low_drift = 0.00007/365.25 * (time-time(1)); % c
-    elseif prc_option == 34 % fictive - not realistic
+    elseif psd_option == 34 % fictive - not realistic
         low_drift = 0.00001/365.25 * (time-time(1)); % d
     end
     % apply drift for each boundary same direction so that it does not cancel out
@@ -234,7 +234,7 @@ elseif prc_option > 30
         bp_eb1200_dtr = bp_eb1200 - low_drift;
     end
 
-elseif prc_option == 1 || prc_option == 4 || prc_option == 5 || prc_option == 6
+elseif psd_option == 1 || psd_option == 4 || psd_option == 5 || psd_option == 6
     % detrending BPRs every 2.2/2.3 yrs (simulate deployment periods)
     if mod_option == 1
         depl_length = 811; % in days (2.2 years)
@@ -290,7 +290,7 @@ elseif prc_option == 1 || prc_option == 4 || prc_option == 5 || prc_option == 6
     salt_eb1200 = salt_eb1200(:,1:length(time));
     ssh_eb1200  = ssh_eb1200(1:length(time));
 
-    if prc_option == 4 % additionally add IES reconstruction for the WB
+    if psd_option == 4 % additionally add IES reconstruction for the WB
         % preparing regular 10m grid for travel time calculation
         delta_z_ies = 10;
         dep_wb300_grid_ies = 0:delta_z_ies:270;
@@ -319,7 +319,7 @@ elseif prc_option == 1 || prc_option == 4 || prc_option == 5 || prc_option == 6
     end
     clear delta_z_ies dep_wb300_grid_ies dep_wb500_grid_ies dep_wb1200_grid_ies dep_eb1200_grid_ies
 
-elseif prc_option == 2 || prc_option == 7
+elseif psd_option == 2 || psd_option == 7
     % 2 yrs high pass filter for BPRs
     Fs = 1/(24*3600); % Sampling frequency in Hz
     Fc = 1/(2*365*24*3600); % Cutoff frequency in Hz
@@ -331,7 +331,7 @@ elseif prc_option == 2 || prc_option == 7
     bp_wb500_dtr = filtfilt(b, a, bp_wb500);
     bp_wb1200_dtr = filtfilt(b, a, bp_wb1200);
 
-    if prc_option == 7
+    if psd_option == 7
         % addionally high pass filter ssh
         ssh_eb = filtfilt(b, a, ssh_eb);
         ssh_wb = filtfilt(b, a, ssh_wb);
@@ -372,7 +372,7 @@ bpa_wb500_mly = ones(1,length(time_mly)).*NaN;
 bpa_wb1200_mly = ones(1,length(time_mly)).*NaN;
 sla_eb_mly = ones(1,length(time_mly)).*NaN;
 sla_wb_mly = ones(1,length(time_mly)).*NaN;
-if prc_option == 5 || prc_option == 6
+if psd_option == 5 || psd_option == 6
     ssh_WB4_mly = ones(1,length(time_mly)).*NaN;
     v_WB_mly = ones(size(v_WB,1),size(v_WB,2),length(time_mly)).*NaN;
 end
@@ -386,14 +386,14 @@ for i = 1:length(time_mly)
     bpa_wb1200_mly(1,i) = mean(bpa_wb1200(datenum(yy,mm,15)==time_mly(i)));
     sla_eb_mly(1,i) = mean(sla_eb(datenum(yy,mm,15)==time_mly(i)));
     sla_wb_mly(1,i) = mean(sla_wb(datenum(yy,mm,15)==time_mly(i)));
-    if prc_option == 5 || prc_option == 6
+    if psd_option == 5 || psd_option == 6
         ssh_WB4_mly(1,i) = mean(ssh_WB4(datenum(yy,mm,15)==time_mly(i)));
         v_WB_mly(:,:,i) = mean(v_WB(:,:,datenum(yy,mm,15)==time_mly(i)),3);
     end
 end
 
 % combination with mooring data (as the density reconstruction is available monthly)
-if prc_option == 5 || prc_option == 6 % replace WB by WB4 reconstruction
+if psd_option == 5 || psd_option == 6 % replace WB by WB4 reconstruction
     bpa_wb300_mly_orig = ones(1,length(time_mly)).*NaN;
     bpa_wb500_mly_orig = ones(1,length(time_mly)).*NaN;
     bpa_wb1200_mly_orig = ones(1,length(time_mly)).*NaN;
@@ -407,15 +407,15 @@ if prc_option == 5 || prc_option == 6 % replace WB by WB4 reconstruction
     bpa_wb1200_mly_orig = bpa_wb1200_mly_orig - mean(bpa_wb1200_mly_orig);
 
 
-    bpa_wb300_mly = bp_from_WB4(waterdep_wb300,dep_WB4,ssh_WB4_mly,v_WB_mly,nmid,g,f,rho0,x_spacing,prc_option);
-    bpa_wb500_mly = bp_from_WB4(waterdep_wb500,dep_WB4,ssh_WB4_mly,v_WB_mly,nmid,g,f,rho0,x_spacing,prc_option);
-    bpa_wb1200_mly = bp_from_WB4(waterdep_wb1200,dep_WB4,ssh_WB4_mly,v_WB_mly,nmid,g,f,rho0,x_spacing,prc_option);
+    bpa_wb300_mly = bp_from_WB4(waterdep_wb300,dep_WB4,ssh_WB4_mly,v_WB_mly,nmid,g,f,rho0,x_spacing,psd_option);
+    bpa_wb500_mly = bp_from_WB4(waterdep_wb500,dep_WB4,ssh_WB4_mly,v_WB_mly,nmid,g,f,rho0,x_spacing,psd_option);
+    bpa_wb1200_mly = bp_from_WB4(waterdep_wb1200,dep_WB4,ssh_WB4_mly,v_WB_mly,nmid,g,f,rho0,x_spacing,psd_option);
 end
 clear i
 
 if ebb_option == 2 || ebb_option == 3 % dealing with data gaps at the EB II -> reconstructing the EB BPRs at 300m and 500m
 
-    rho_EB1 = load(['/gxfs_work/geomar/smomw628/interim_' nmid '_v4/moor_density_wbr0ebr1_vst1eof0sur1_idr1_' nmid '.mat']); % for initial setup
+    rho_EB1 = load(['/gxfs_work/geomar/smomw628/interim_' nmid '_v5/mhp_density_wb40eb11_vst1eof0sur1_ref1_' nmid '.mat']); % for initial setup
     eb_rho_grid = rho_EB1.eb_rho_grid;
 
     bpa_eb300_mly_orig = ones(1,length(time_mly)).*NaN;
@@ -469,12 +469,12 @@ Tg_500m =  (bpa_eb500_mly - bpa_wb500_mly) .* 1e4 ./ (f*rho0);
 Tg_1200m = (bpa_eb1200_mly - bpa_wb1200_mly) .* 1e4 ./ (f*rho0);
 
 % setting up the vertical structure
-if ref_option == 1
-    reference_level = 1100;
-elseif ref_option == 2
-    reference_level = 900;
-elseif ref_option == 3
-    reference_level = 1300;
+if dnm_option == 1
+    dnm_level = 1100;
+elseif dnm_option == 2
+    dnm_level = 900;
+elseif dnm_option == 3
+    dnm_level = 1300;
 end
 
 if vst_option == 3 || vst_option == 4 % interpolate Tg between given points
@@ -485,29 +485,29 @@ if vst_option == 3 || vst_option == 4 % interpolate Tg between given points
     end
 
     delta_z = 10;
-    dep_grid = 0:delta_z:reference_level;
+    dep_grid = 0:delta_z:dnm_level;
     Tg_basin = ones(length(dep_grid),length(time_mly)).*NaN;
-    if stp_option == 1 % BPRs at 300m, 500m
+    if dep_option == 1 % BPRs at 300m, 500m
         for ii = 1:length(time_mly)
-            Tg_basin(:,ii) = interp1([0 depth_bp300 depth_bp500 reference_level],[Tg_0m(ii) Tg_300m(ii) Tg_500m(ii) 0],dep_grid,interp_method,'extrap');
+            Tg_basin(:,ii) = interp1([0 depth_bp300 depth_bp500 dnm_level],[Tg_0m(ii) Tg_300m(ii) Tg_500m(ii) 0],dep_grid,interp_method,'extrap');
         end
-    elseif stp_option == 2 % BPRs at 500m
+    elseif dep_option == 2 % BPRs at 500m
         for ii = 1:length(time_mly)
-            Tg_basin(:,ii) = interp1([0 depth_bp500 reference_level],[Tg_0m(ii) Tg_500m(ii) 0],dep_grid,interp_method,'extrap');
+            Tg_basin(:,ii) = interp1([0 depth_bp500 dnm_level],[Tg_0m(ii) Tg_500m(ii) 0],dep_grid,interp_method,'extrap');
         end
-    elseif stp_option == 3 % BPRs at 300m
+    elseif dep_option == 3 % BPRs at 300m
         for ii = 1:length(time_mly)
-            Tg_basin(:,ii) = interp1([0 depth_bp300 reference_level],[Tg_0m(ii) Tg_300m(ii) 0],dep_grid,interp_method,'extrap');
+            Tg_basin(:,ii) = interp1([0 depth_bp300 dnm_level],[Tg_0m(ii) Tg_300m(ii) 0],dep_grid,interp_method,'extrap');
         end
-    elseif stp_option == 4 % BPRs at 300m, 500m, 1200m
+    elseif dep_option == 4 % BPRs at 300m, 500m, 1200m
         for ii = 1:length(time_mly)
             Tg_basin(:,ii) = interp1([0 depth_bp300 depth_bp500 depth_bp1200],[Tg_0m(ii) Tg_300m(ii) Tg_500m(ii) Tg_1200m(ii)],dep_grid,interp_method,'extrap');
         end
-    elseif stp_option == 5 % BPRs at 500m, 1200m
+    elseif dep_option == 5 % BPRs at 500m, 1200m
         for ii = 1:length(time_mly)
             Tg_basin(:,ii) = interp1([0 depth_bp500 depth_bp1200],[Tg_0m(ii) Tg_500m(ii) Tg_1200m(ii)],dep_grid,interp_method,'extrap');
         end
-    elseif stp_option == 6 % BPRs at 1200m
+    elseif dep_option == 6 % BPRs at 1200m
         for ii = 1:length(time_mly)
             Tg_basin(:,ii) = interp1([0 depth_bp1200],[Tg_0m(ii) Tg_1200m(ii)],dep_grid,interp_method,'extrap');
         end
@@ -515,13 +515,13 @@ if vst_option == 3 || vst_option == 4 % interpolate Tg between given points
 
 elseif vst_option == 1 || vst_option == 2 % regress EOF vertical structure for given Tg points
     % computing EOF pattern
-    vstruc_eof = load(['/gxfs_work/geomar/smomw628/interim_' nmid '_v4/vg_1100S_' nmid '.mat']);
+    vstruc_eof = load(['/gxfs_work/geomar/smomw628/interim_' nmid '_v5/vg_1100S_' nmid '.mat']);
     delta_z = vstruc_eof.dep_grid(2) - vstruc_eof.dep_grid(1);
 
-    if vst_option == 1 % set level of no motion at reference_level
-        vstruc_eof.Tg_basin = vstruc_eof.Tg_basin - vstruc_eof.Tg_basin(vstruc_eof.dep_grid==reference_level,:);
+    if vst_option == 1 % set level of no motion
+        vstruc_eof.Tg_basin = vstruc_eof.Tg_basin - vstruc_eof.Tg_basin(vstruc_eof.dep_grid==dnm_level,:);
     end
-    idep_use = find(vstruc_eof.dep_grid<1400); % define depth range over which EOF is computed (must be larger than reference_level)
+    idep_use = find(vstruc_eof.dep_grid<1400); % define depth range over which EOF is computed (must be deeper than dnm_level)
     vstruc_eof.Tg4EOF = vstruc_eof.Tg_basin(idep_use,:)' - mean(vstruc_eof.Tg_basin(idep_use,:),2)';
     vstruc_eof.C = cov(vstruc_eof.Tg4EOF);
     [vstruc_eof.EOFs,vstruc_eof.D] = eigs(vstruc_eof.C);
@@ -534,46 +534,46 @@ elseif vst_option == 1 || vst_option == 2 % regress EOF vertical structure for g
     
     % regressing EOF pattern
     nb_EOF_use = 2; % standard is 2, can be changed for tests
-    if stp_option == 1 % BPRs at 300m, 500m
+    if dep_option == 1 % BPRs at 300m, 500m
         EOF_use = vstruc_eof.EOFs(vstruc_eof.dep_grid == 0 | vstruc_eof.dep_grid == round(depth_bp300,-1) | vstruc_eof.dep_grid == round(depth_bp500,-1),1:nb_EOF_use);
         obs_use = cat(1,Tg_0m,Tg_300m,Tg_500m);
-    elseif stp_option == 2 % BPRs at 500m
+    elseif dep_option == 2 % BPRs at 500m
         EOF_use = vstruc_eof.EOFs(vstruc_eof.dep_grid == 0 | vstruc_eof.dep_grid == round(depth_bp500,-1),1:nb_EOF_use);
         obs_use = cat(1,Tg_0m,Tg_500m);
-    elseif stp_option == 3 % BPRs at 300m
+    elseif dep_option == 3 % BPRs at 300m
         EOF_use = vstruc_eof.EOFs(vstruc_eof.dep_grid == 0 | vstruc_eof.dep_grid == round(depth_bp300,-1),1:nb_EOF_use);
         obs_use = cat(1,Tg_0m,Tg_300m);
-    elseif stp_option == 4 % BPRs at 300m, 500m, 1200m
+    elseif dep_option == 4 % BPRs at 300m, 500m, 1200m
         EOF_use = vstruc_eof.EOFs(vstruc_eof.dep_grid == 0 | vstruc_eof.dep_grid == round(depth_bp300,-1) |  vstruc_eof.dep_grid == round(depth_bp500,-1) | vstruc_eof.dep_grid == round(depth_bp1200,-1),1:nb_EOF_use);
         obs_use = cat(1,Tg_0m,Tg_300m,Tg_500m,Tg_1200m);
-    elseif stp_option == 5 % BPRs at 500m, 1200m
+    elseif dep_option == 5 % BPRs at 500m, 1200m
         EOF_use = vstruc_eof.EOFs(vstruc_eof.dep_grid == 0 | vstruc_eof.dep_grid == round(depth_bp500,-1) | vstruc_eof.dep_grid == round(depth_bp1200,-1),1:nb_EOF_use);
         obs_use = cat(1,Tg_0m,Tg_500m,Tg_1200m);
-    elseif stp_option == 6 % BPRs at 1200m
+    elseif dep_option == 6 % BPRs at 1200m
         EOF_use = vstruc_eof.EOFs(vstruc_eof.dep_grid == 0 | vstruc_eof.dep_grid == round(depth_bp1200,-1),1:nb_EOF_use);
         obs_use = cat(1,Tg_0m,Tg_1200m);
     end
     obs_use = obs_use - mean(obs_use,2,'omitnan');
     alpha = (EOF_use' * EOF_use)\(EOF_use' * obs_use);
-    Tg_basin = vstruc_eof.EOFs(vstruc_eof.dep_grid <= reference_level,1:nb_EOF_use) * alpha;
-    dep_grid = vstruc_eof.dep_grid(vstruc_eof.dep_grid <= reference_level);
+    Tg_basin = vstruc_eof.EOFs(vstruc_eof.dep_grid <= dnm_level,1:nb_EOF_use) * alpha;
+    dep_grid = vstruc_eof.dep_grid(vstruc_eof.dep_grid <= dnm_level);
 
 elseif vst_option == 5 % combination of EOF regression and interpolation for Tg
     % computing EOF pattern
-    vstruc_eof = load(['/gxfs_work/geomar/smomw628/interim_' nmid '_v4/vg_1100S_' nmid '.mat']);
+    vstruc_eof = load(['/gxfs_work/geomar/smomw628/interim_' nmid '_v5/vg_1100S_' nmid '.mat']);
     delta_z = vstruc_eof.dep_grid(2) - vstruc_eof.dep_grid(1);
-    vstruc_eof.Tg_basin = vstruc_eof.Tg_basin - vstruc_eof.Tg_basin(vstruc_eof.dep_grid==reference_level,:); % referencing to level of no net motion
+    vstruc_eof.Tg_basin = vstruc_eof.Tg_basin - vstruc_eof.Tg_basin(vstruc_eof.dep_grid==dnm_level,:); % referencing to level of no net motion
     idep_use = find(vstruc_eof.dep_grid<500);
     vstruc_eof.Tg4EOF = vstruc_eof.Tg_basin(idep_use,:)' - mean(vstruc_eof.Tg_basin(idep_use,:),2)';
     vstruc_eof.C = cov(vstruc_eof.Tg4EOF);
     [vstruc_eof.EOFs,~] = eigs(vstruc_eof.C);
 
-    % refressing EOF pattern until 500m BPR
-    if stp_option == 4 % BPRs at 300m, 500m, 1200m
+    % dnmressing EOF pattern until 500m BPR
+    if dep_option == 4 % BPRs at 300m, 500m, 1200m
         nb_EOF_use = 3;
         EOF_use = vstruc_eof.EOFs(vstruc_eof.dep_grid == 0 | vstruc_eof.dep_grid == round(depth_bp300,-1) |  vstruc_eof.dep_grid == round(depth_bp500,-1),1:nb_EOF_use);
         obs_use = cat(1,Tg_0m,Tg_300m,Tg_500m);
-    elseif stp_option == 5 % BPRs at 500m, 1200m
+    elseif dep_option == 5 % BPRs at 500m, 1200m
         nb_EOF_use = 2;
         EOF_use = vstruc_eof.EOFs(vstruc_eof.dep_grid == 0 | vstruc_eof.dep_grid == round(depth_bp500,-1),1:nb_EOF_use);
         obs_use = cat(1,Tg_0m,Tg_500m);
@@ -581,7 +581,7 @@ elseif vst_option == 5 % combination of EOF regression and interpolation for Tg
     obs_use = obs_use - mean(obs_use,2,'omitnan');
     alpha = (EOF_use' * EOF_use)\(EOF_use' * obs_use);
     Tg_basin_upper = vstruc_eof.EOFs(vstruc_eof.dep_grid <= round(depth_bp500,-1),1:nb_EOF_use) * alpha;
-    dep_grid = vstruc_eof.dep_grid(vstruc_eof.dep_grid <= reference_level);
+    dep_grid = vstruc_eof.dep_grid(vstruc_eof.dep_grid <= dnm_level);
 
     % linear interpolation below 500m BPR
     Tg_basin_lower = ones(length(dep_grid(dep_grid > round(depth_bp500,-1))),length(time_mly)).*NaN;
@@ -599,13 +599,13 @@ AMOCg = sum(Tg_basin.*delta_z,1).*1e-6;
 if ebb_option == 2 || ebb_option == 3
     vars2save = {'bpa_eb300_mly_orig','bpa_eb500_mly_orig'};
 end
-if prc_option == 4
+if psd_option == 4
     if exist('vars2save','var')
         vars2save = {vars2save{:},'yyears','bp_wb300_reconstr_yly','bp_wb500_reconstr_yly','bp_wb1200_reconstr_yly','bp_wb300_yly','bp_wb500_yly','bp_wb1200_yly'};
     else
         vars2save = {'yyears','bp_wb300_reconstr_yly','bp_wb500_reconstr_yly','bp_wb1200_reconstr_yly','bp_wb300_yly','bp_wb500_yly','bp_wb1200_yly'};
     end
-elseif prc_option == 5 || prc_option == 6
+elseif psd_option == 5 || psd_option == 6
     if exist('vars2save','var')
         vars2save = {vars2save{:},'bpa_wb300_mly_orig','bpa_wb500_mly_orig','bpa_wb1200_mly_orig'};
     else
@@ -614,9 +614,9 @@ elseif prc_option == 5 || prc_option == 6
 end
 
 if exist('vars2save','var')
-    save(['/gxfs_work/geomar/smomw628/interim_' nmid '_v4/bpr_pos' num2str(posbpr_option) num2str(possla_option) '_prc' num2str(prc_option) '_ebb' num2str(ebb_option) '_ref' num2str(ref_option) '_vst' num2str(vst_option) '_stp' num2str(stp_option) '_' nmid test_suffix '.mat'],'time_mly','dep_grid','Tg_basin','AMOCg','bpa_eb300_mly','bpa_eb500_mly','bpa_eb1200_mly','bpa_wb300_mly','bpa_wb500_mly','bpa_wb1200_mly',vars2save{:},'-v7.3')
+    save(['/gxfs_work/geomar/smomw628/interim_' nmid '_v5/bpg_pos' num2str(posbpr_option) num2str(possla_option) '_psd' num2str(psd_option) '_ebb' num2str(ebb_option) '_dnm' num2str(dnm_option) '_vst' num2str(vst_option) '_dep' num2str(dep_option) '_' nmid test_suffix '.mat'],'time_mly','dep_grid','Tg_basin','AMOCg','bpa_eb300_mly','bpa_eb500_mly','bpa_eb1200_mly','bpa_wb300_mly','bpa_wb500_mly','bpa_wb1200_mly',vars2save{:},'-v7.3')
 else
-    save(['/gxfs_work/geomar/smomw628/interim_' nmid '_v4/bpr_pos' num2str(posbpr_option) num2str(possla_option) '_prc' num2str(prc_option) '_ebb' num2str(ebb_option) '_ref' num2str(ref_option) '_vst' num2str(vst_option) '_stp' num2str(stp_option) '_' nmid test_suffix '.mat'],'time_mly','dep_grid','Tg_basin','AMOCg','bpa_eb300_mly','bpa_eb500_mly','bpa_eb1200_mly','bpa_wb300_mly','bpa_wb500_mly','bpa_wb1200_mly','-v7.3')
+    save(['/gxfs_work/geomar/smomw628/interim_' nmid '_v5/bpg_pos' num2str(posbpr_option) num2str(possla_option) '_psd' num2str(psd_option) '_ebb' num2str(ebb_option) '_dnm' num2str(dnm_option) '_vst' num2str(vst_option) '_dep' num2str(dep_option) '_' nmid test_suffix '.mat'],'time_mly','dep_grid','Tg_basin','AMOCg','bpa_eb300_mly','bpa_eb500_mly','bpa_eb1200_mly','bpa_wb300_mly','bpa_wb500_mly','bpa_wb1200_mly','-v7.3')
 end
 
 end
@@ -677,14 +677,14 @@ function [bp_xxx_reconstr_dly] = bp_from_ies_yly2dly(bp_xxx_reconstr_yly,time,yy
 end
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-function [bpa_xxx_mly] = bp_from_WB4(waterdep_xxx,dep_WB4,ssh_WB4_mly,v_WB_mly,nmid,g,f,rho0,x_spacing,prc_option)
+function [bpa_xxx_mly] = bp_from_WB4(waterdep_xxx,dep_WB4,ssh_WB4_mly,v_WB_mly,nmid,g,f,rho0,x_spacing,psd_option)
 % to reconstruct WB bottom pressure from the moorings
 
     % 1. import interpolated WB4 density profile
-    if prc_option == 5
-        rho_WB4 = load(['/gxfs_work/geomar/smomw628/interim_' nmid '_v4/moor_density_wbr2ebr0_vst1eof0sur1_idr1_' nmid '.mat']); % for current setup
-    elseif prc_option == 6
-        rho_WB4 = load(['/gxfs_work/geomar/smomw628/interim_' nmid '_v4/moor_density_wbr3ebr0_vst1eof0sur1_idr1_' nmid '.mat']); % for enhanced setup
+    if psd_option == 5
+        rho_WB4 = load(['/gxfs_work/geomar/smomw628/interim_' nmid '_v5/mhp_density_wb42eb10_vst1eof0sur1_ref1_' nmid '.mat']); % for current setup
+    elseif psd_option == 6
+        rho_WB4 = load(['/gxfs_work/geomar/smomw628/interim_' nmid '_v5/mhp_density_wb43eb10_vst1eof0sur1_ref1_' nmid '.mat']); % for enhanced setup
     end
     
     % 2. compute WB4 pressure profile

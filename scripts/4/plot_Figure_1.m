@@ -1,6 +1,6 @@
 %% Figure 1 - Overview TRACOS
 
-section_tracos = load('/Users/ahans/Documents/PhD/DATA/Model/VIK20/interim_VIK_v4/v_topo_tracos_VIK.mat');
+section_tracos = load('/Users/ahans/Documents/PhD/DATA/Model/VIK20/interim_VIK_v5/v_topo_tracos_VIK.mat');
 section_tracos.v_mean_tracos_filled = fillmissing(section_tracos.v_mean_tracos,'previous',2);
 
 % define instrument positions
