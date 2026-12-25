@@ -5,7 +5,7 @@
 [stats_bpg2, ~,~] = f_stats_BPGmethod(2,2,2,1,0,1,1,1,'');
 [stats_bpg8, ~,~] = f_stats_BPGmethod(2,2,2,0,1,1,1,1,'');
 [stats_bpg9, ~,~] = f_stats_BPGmethod(2,2,2,1,1,1,1,1,'');
-[~,~,~, stats_wbc,~,~,~] = f_stats_MHPmethod(2,0,0,0,0,0,1,'');
+[~,~,~, stats_wbc,~,~,~] = f_stats_MHPmethod(2,0,0,1,0,1,1,'');
 
 lgd_bpg1 = 'BPG idealised approach'; % (BPG Case 1)
 lgd_bpg2 = 'BPG considering sensor drift'; % (BPG Case 2)

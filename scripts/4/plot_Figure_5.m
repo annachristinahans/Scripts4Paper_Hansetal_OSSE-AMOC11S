@@ -1,10 +1,10 @@
 %% Figure 6 - Comparing AMOCg for MHP method
 
 % --- loading statistics for AMOCg ---
-[stats_mhp3, stats_ideal, ~, stats_wbc, ~,~,~] = f_stats_MHPmethod(2,0,0,0,0,0,1,'');
+[stats_mhp3, stats_ideal, ~, stats_wbc, ~,~,~] = f_stats_MHPmethod(2,0,0,1,0,1,1,'');
 [stats_mhp4, ~,~,~,~,~,~] = f_stats_MHPmethod(2,3,0,1,0,1,1,'');
 [stats_mhp5, ~,~,~,~,~,~] = f_stats_MHPmethod(2,0,3,1,0,1,1,'');
-[stats_mhp9, ~,~,~,~,~,~] = f_stats_MHPmethod(2,0,0,0,0,0,2,'');
+[stats_mhp9, ~,~,~,~,~,~] = f_stats_MHPmethod(2,0,0,1,0,1,2,'');
 [stats_mhp10, ~,~,~,~,~,~] = f_stats_MHPmethod(2,2,2,1,0,1,2,'');
 [stats_mhp11, ~,~,~,~,~,~] = f_stats_MHPmethod(2,3,2,1,0,1,2,'');
 %%

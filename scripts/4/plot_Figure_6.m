@@ -7,11 +7,11 @@ col2 = [175 195 0]./255; % for improvement
 % --- loading and preparing ---
 % --- LEFT SIDE - Time series ---
 
-file_name = ['pos22_psd1_ebb1_ref1_vst1_dep1_' nmid ''];
+file_name = ['pos22_psd1_ebb1_dnm1_vst1_dep1_' nmid ''];
 bpg_l9 = load(['/Users/ahans/Documents/PhD/DATA/Model/' nmid '20/interim_' nmid '_v5/bpg_' file_name '.mat']);
 time_mly = bpg_l9.time_mly;
 
-file_name = ['pos22_psd0_ebb2_ref1_vst1_dep1_' nmid '']; % eventually change psd to 1
+file_name = ['pos22_psd0_ebb2_dnm1_vst1_dep1_' nmid '']; % eventually change psd to 1
 bpg_l21 = load(['/Users/ahans/Documents/PhD/DATA/Model/' nmid '20/interim_' nmid '_v5/bpg_' file_name '.mat']);
 
 file_name = ['wb43eb12_vst1eof0sur1_ref2_' nmid ''];
@@ -100,7 +100,7 @@ mc_eb1(end) = 1234; % adjust as bottom cell is actually thinner
 bpr_lon = [-35.87-0.018, -35.86-0.016, -35.86+0.028, 13.23, 13.19+0.01, 13+0.03-1/20]; % WBb5, WBb6, WBb7, EBb2, EBb3, EBb4
 bpr_dep = [272, 441, 1105, 295, 439, 1252-9];
 bpr_Tg_dep = [284 440 1179];
-ref_level = 1100;
+zmax_level = 1100;
 
 
 % ----------------
@@ -176,7 +176,7 @@ fill([topo.lon_tracos fliplr(topo.lon_tracos)],[topo.waterdep_tracos ones(1,leng
 hold on
 fill([topo.lon_tracos-offset_east fliplr(topo.lon_tracos-offset_east)],[topo.waterdep_tracos ones(1,length(topo.waterdep_tracos)).*y_max],[.7 .7 .7],'EdgeColor','none')
 fill([x1 x2-offset_east x2-offset_east x1],[0 0 y_max y_max],[.95 .95 .95],'EdgeColor','none')
-plot([-35.82 moor_lon(5)-offset_east],[ref_level ref_level],'--','color',[.2 .2 .2],'LineWidth',1)
+plot([-35.82 moor_lon(5)-offset_east],[zmax_level zmax_level],'--','color',[.2 .2 .2],'LineWidth',1)
 plot([-35.895 moor_lon(5)-offset_east],[bpr_Tg_dep(1) bpr_Tg_dep(1)],'--','color',[.2 .2 .2],'LineWidth',1)
 plot([-35.887 moor_lon(5)-offset_east],[bpr_Tg_dep(2) bpr_Tg_dep(2)],'--','color',[.2 .2 .2],'LineWidth',1)
 
@@ -208,13 +208,13 @@ text(0, 1.01, '(b)', 'Units','normalized', 'FontSize',20, 'HorizontalAlignment',
 
 
 nexttile(66,[1,15])  % lp version
-fill([xmin moor_lon(4) moor_lon(4) xmin],[0 0 ref_level ref_level],col1,'EdgeColor','none')
+fill([xmin moor_lon(4) moor_lon(4) xmin],[0 0 zmax_level zmax_level],col1,'EdgeColor','none')
 hold on
-fill([moor_lon(5) xmax xmax moor_lon(5)]-offset_east,[0 0 ref_level ref_level],col2,'EdgeColor','none','FaceAlpha',0.4)
+fill([moor_lon(5) xmax xmax moor_lon(5)]-offset_east,[0 0 zmax_level zmax_level],col2,'EdgeColor','none','FaceAlpha',0.4)
 fill([topo.lon_tracos fliplr(topo.lon_tracos)],[topo.waterdep_tracos ones(1,length(topo.waterdep_tracos)).*y_max],[.7 .7 .7],'EdgeColor','none')
 fill([topo.lon_tracos-offset_east fliplr(topo.lon_tracos-offset_east)],[topo.waterdep_tracos ones(1,length(topo.waterdep_tracos)).*y_max],[.7 .7 .7],'EdgeColor','none')
 fill([x1 x2-offset_east x2-offset_east x1],[0 0 y_max y_max],[.95 .95 .95],'EdgeColor','none')
-plot([moor_lon(4) moor_lon(5)-offset_east],[ref_level ref_level],'--','color',[.2 .2 .2],'LineWidth',1)
+plot([moor_lon(4) moor_lon(5)-offset_east],[zmax_level zmax_level],'--','color',[.2 .2 .2],'LineWidth',1)
 
 plot([moor_lon(4) moor_lon(4)],[mc_wb4(2) moor_dep(4)],'k','LineWidth',2) % WB
 plot(repmat(moor_lon(4),1,length(mc_wb4)),mc_wb4,'.','Color',col2,'MarkerSize',mc_size,'LineWidth',2)
