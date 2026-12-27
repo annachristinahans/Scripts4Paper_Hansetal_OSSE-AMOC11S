@@ -48,7 +48,7 @@ These are the scripts used for the analyses and figures in Hans et al. (2026) "E
 
 extra. To additionally subsample inverted echo sounders and generate additional figures:
 
-  - cut_IESTest.m
+  - cut_IEStest.m
   - plot_Figure_IES.m
   - plot_Figure_mhp_sur.m
 
