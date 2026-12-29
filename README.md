@@ -51,6 +51,7 @@ extra. To additionally subsample inverted echo sounders and generate additional 
   - cut_IEStest.m
   - plot_Figure_IES.m
   - plot_Figure_mhp_sur.m
+  - plot_Figure_VIK_INA_comp.m
 
 
 ## Additional remarks:
